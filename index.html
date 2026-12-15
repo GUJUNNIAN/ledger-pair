@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';style-src 'unsafe-inline';script-src 'self' 'unsafe-inline';connect-src 'none'"
+    />
+    <title>Ledger Pair</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f1f3fb;
+        color: #1a2832;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        --a: #374bad;
+        --edge: #d7dddd;
+      }
+      main {
+        max-width: 1080px;
+        margin: auto;
+        padding: 4vh 4vw;
+      }
+      header,
+      nav,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header {
+        border-bottom: 1px solid var(--edge);
+        padding-bottom: 18px;
+      }
+      header b {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        letter-spacing: -0.02em;
+        font-size: 20px;
+      }
+      i {
+        background: var(--a);
+        width: 20px;
+        height: 20px;
+        display: inline-block;
+        transform: rotate(30deg);
+        border-radius: 5px;
+      }
+      small,
+      footer {
+        color: #51606b;
+        font: 12px/1.6 monospace;
+        letter-spacing: 0.05em;
+      }
+      h1 {
+        font-size: clamp(28px, 4vw, 48px);
+        letter-spacing: -0.046em;
+        line-height: 1.14;
+        margin: 30px 0;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0 0 10px;
+      }
+      p {
+        margin: 6px 0 15px;
+        color: #41525b;
+      }
+      article,
+      aside {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid var(--edge);
+        padding: 20px;
+        min-width: 0;
+        overflow: auto;
+      }
+      .grid,
+      .split {
+        display: grid;
+        grid-template-columns: 1.7fr 1fr;
+        gap: 16px;
+        margin: 16px 0;
+      }
+      .split {
+        grid-template-columns: 1fr 1fr;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        accent-color: var(--a);
+        border: 1px solid #bcc8ce;
+        border-radius: 8px;
+        background: white;
+        color: inherit;
+        padding: 8px 12px;
+        max-width: 100%;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button.primary,
+      button[aria-pressed='true'] {
+        background: var(--a);
+        color: white;
+        border-color: var(--a);
+      }
+      button:hover {
+        box-shadow: 0 0 0 2px #85929544;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      footer {
+        padding: 20px 0;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        font: 14px/1.7 monospace;
+        padding: 14px;
+        white-space: pre;
+        overflow: auto;
+      }
+      label {
+        display: block;
+        margin: 12px 0;
+        font-weight: 600;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      td,
+      th {
+        padding: 10px 8px;
+        border-bottom: 1px solid #edf0f2;
+        text-align: left;
+        white-space: nowrap;
+      }
+      th {
+        font-size: 13px;
+        color: #4c5964;
+      }
+      strong {
+        color: var(--a);
+      }
+      .warn {
+        color: #a03d17;
+      }
+      .bar {
+        background: var(--a);
+        color: white;
+        padding: 14px 18px;
+        border-radius: 10px;
+        margin: 15px 0;
+        font-weight: 600;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      output {
+        font-weight: 600;
+      }
+      code {
+        font-size: 14px;
+      }
+      @media (max-width: 720px) {
+        .grid,
+        .split {
+          grid-template-columns: 1fr;
+        }
+        article,
+        aside {
+          padding: 14px;
+        }
+        main {
+          padding: 20px 14px;
+        }
+        td,
+        th {
+          padding: 8px 5px;
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b><i></i>Ledger Pair</b><small>OFFLINE DEMO</small>
+      </header>
+      <h1>Find gaps between two ledgers.</h1>
+      <p>
+        Paste three columns per line without a header. Use a reference, currency and signed amount. Plain
+        comma or tab separators only.
+      </p>
+      <div class="split">
+        <article>
+          <label for="a">Statement</label><textarea id="a" rows="7" spellcheck="false"></textarea>
+        </article>
+        <article>
+          <label for="b">Ledger</label><textarea id="b" rows="7" spellcheck="false"></textarea>
+        </article>
+      </div>
+      <nav>
+        <button class="primary" id="run">Compare rows</button
+        ><button id="diff" aria-pressed="false">Exceptions only</button
+        ><button id="reset">Restore samples</button>
+      </nav>
+      <div role="status" id="summary" class="bar"></div>
+      <article>
+        <table>
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Statement</th>
+              <th>Ledger</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </article>
+      <footer>Local only · Synthetic examples · Built with AI assistance</footer>
+    </main>
+    <script src="core.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const show = (xs) =>
+        xs.length > 1
+          ? xs.length + ' entries'
+          : xs.length
+            ? xs[0].currency + ' ' + (xs[0].cents / 100).toFixed(2)
+            : '—'
+      function compare() {
+        $('rows').replaceChildren()
+        try {
+          const rows = Pair.compare($('a').value, $('b').value)
+          const matched = rows.filter((r) => r.status === 'Matched').length
+          $('summary').textContent =
+            matched +
+            ' matched · ' +
+            (rows.length - matched) +
+            ' exceptions · ' +
+            rows.length +
+            ' references'
+          for (const { ref, s, l, status } of rows) {
+            if (status === 'Matched' && $('diff').getAttribute('aria-pressed') === 'true') continue
+            const row = $('rows').insertRow()
+            for (const v of [ref, show(s), show(l), status]) row.insertCell().textContent = v
+            row.lastChild.className = status === 'Matched' ? '' : 'warn'
+          }
+        } catch (e) {
+          $('summary').textContent = e.message
+        }
+      }
+      $('reset').onclick = () => {
+        $('a').value =
+          'INV-01,USD,48\nINV-02,CNY,230.20\nINV-03,USD,-3.60\nINV-04,EUR,50\nINV-04,EUR,50\nINV-05,GBP,18'
+        $('b').value = 'INV-01,USD,48.00\nINV-02,CNY,203.20\nINV-05,USD,18\nINV-06,CNY,90'
+        $('diff').setAttribute('aria-pressed', 'false')
+        compare()
+      }
+      $('diff').onclick = () => {
+        $('diff').setAttribute('aria-pressed', String($('diff').getAttribute('aria-pressed') !== 'true'))
+        compare()
+      }
+      $('run').onclick = compare
+      $('a').oninput = $('b').oninput = () => {
+        $('rows').replaceChildren()
+        $('summary').textContent = 'Inputs changed. Run the comparison again.'
+      }
+      $('reset').onclick()
+    </script>
+  </body>
+</html>
